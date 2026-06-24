@@ -8,6 +8,7 @@
             <router-link to="/">Главная</router-link>
             <router-link to="/books">Каталог</router-link>
             <router-link to="/books/new">Добавить книгу</router-link>
+            <router-link to="/about">Об авторе</router-link>
           </div>
         </nav>
       </div>
