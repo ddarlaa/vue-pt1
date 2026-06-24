@@ -24,7 +24,7 @@
     </div>
 
     <div class="actions">
-      <router-link to="/books" class="btn btn-primary">Перейти в каталог</router-link>
+      <router-link :to="{ name: 'books' }" class="btn btn-primary">Перейти в каталог</router-link>
     </div>
   </div>
 </template>

@@ -1,60 +1,75 @@
 <template>
   <div class="about-page">
-    <section class="about-hero card">
-      <h1>Об авторе</h1>
+    <LayoutCard title="Об авторе">
+      <template #header="{ title }">
+        <h1>{{ title }}</h1>
+      </template>
+
       <p>
         Проект ElectroLibrary создан как учебный прототип электронной библиотеки
         с frontend на Vue 3 и backend на FastAPI.
       </p>
-    </section>
+
+      <template #footer="{ title }">
+        <p>{{ title }} · SPA, REST API, Docker и SQLite</p>
+      </template>
+    </LayoutCard>
 
     <section class="about-grid">
-      <div class="card">
-        <h2>Цель проекта</h2>
+      <LayoutCard title="Цель проекта">
+        <template #header="{ title }">
+          <h2>{{ title }}</h2>
+        </template>
+
         <p>
           Показать базовую структуру SPA-приложения: страницы, компоненты,
-          клиентскую маршрутизацию, запросы к серверу и работу с моковыми данными.
+          клиентскую маршрутизацию, запросы к серверу, формы и работу с данными.
         </p>
-      </div>
+      </LayoutCard>
 
-      <div class="card">
-        <h2>Что реализовано</h2>
+      <LayoutCard title="Что реализовано">
+        <template #header="{ title }">
+          <h2>{{ title }}</h2>
+        </template>
+
         <ul>
           <li>каталог книг;</li>
-          <li>детальная страница книги;</li>
-          <li>форма добавления книги;</li>
-          <li>REST API с GET и POST роутами;</li>
-          <li>Docker-конфигурация для запуска проекта.</li>
+          <li>поиск, фильтрация и сортировка;</li>
+          <li>создание и редактирование книг;</li>
+          <li>избранное, статус и бронирование;</li>
+          <li>REST API с CRUD-роутами;</li>
+          <li>SQLite-хранилище и Docker-конфигурация.</li>
         </ul>
-      </div>
+      </LayoutCard>
     </section>
   </div>
 </template>
 
 <script>
+import LayoutCard from '../components/LayoutCard.vue'
+
 export default {
-  name: 'About'
+  name: 'About',
+  components: {
+    LayoutCard
+  }
 }
 </script>
 
 <style scoped>
 .about-page {
+  display: grid;
+  gap: 1.5rem;
   padding: 1rem 0;
 }
 
-.about-hero {
-  margin-bottom: 1.5rem;
-}
-
-.about-hero h1,
-.card h2 {
+h1,
+h2 {
   color: var(--primary-color);
-  margin-bottom: 1rem;
 }
 
-.about-hero p,
-.card p,
-.card li {
+p,
+li {
   color: #555;
 }
 
@@ -64,7 +79,7 @@ export default {
   gap: 1.5rem;
 }
 
-.card ul {
+ul {
   padding-left: 1.2rem;
 }
 </style>

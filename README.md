@@ -1,33 +1,48 @@
 # ElectroLibrary
 
-Прототип приложения электронной библиотеки с клиентской частью на Vue 3 и серверной частью на FastAPI.
+Прототип SPA-приложения электронной библиотеки с клиентской частью на Vue 3 и серверной частью на Python/FastAPI.
 
-Проект подготовлен для задания по созданию frontend-составляющей и прототипа структуры приложения: каталог книг, поиск, просмотр карточки книги, добавление новой книги, клиентская маршрутизация и backend API с GET/POST роутами.
+## Титульная часть
 
-## Репозиторий
+| Поле | Значение |
+| --- | --- |
+| Название работы | Разработка SPA-приложения на Vue 3 с сервером на Python |
+| Проект | ElectroLibrary |
+| Автор | dpugi |
+| Дата | 2026 |
+| Репозиторий | [https://github.com/ddarlaa/vue-pt1](https://github.com/ddarlaa/vue-pt1) |
 
-[https://github.com/ddarlaa/vue-pt1](https://github.com/ddarlaa/vue-pt1)
+## Цель работы
 
-## Возможности
+Освоить основные возможности Vue 3: компоненты, props, события, формы, `v-model`, `computed`, `watch`, жизненный цикл, refs, слоты, Vue Router, а также взаимодействие с REST API, серверную разработку на FastAPI и контейнеризацию приложения через Docker.
 
-- просмотр стартового каталога книг;
-- поиск книг по каталогу;
-- открытие страницы с подробной информацией о книге;
-- добавление новой книги через форму;
-- клиентская маршрутизация на Vue Router;
-- взаимодействие frontend с backend через REST API;
-- fallback на локальные моковые данные в браузере, если backend не запущен;
-- production-сборка frontend через Vite;
-- контейнеризация frontend и backend через Docker Compose.
+## Реализованный функционал
+
+- отображение списка книг;
+- поиск по названию, автору, издательству, ISBN и тематике;
+- фильтрация по статусу: все, в наличии, выданные, забронированные, избранные;
+- сортировка по дате добавления и по алфавиту;
+- создание новой книги;
+- редактирование книги;
+- удаление книги;
+- изменение статуса книги;
+- добавление книги в избранное;
+- бронирование книги;
+- подборки книг по тематике;
+- детальная страница книги;
+- страница “Об авторе”;
+- страница 404;
+- сохранение данных в SQLite;
+- запуск frontend и backend через Docker Compose.
 
 ## Технологии
 
 | Часть | Стек |
 | --- | --- |
 | Frontend | Vue 3, Vite, Vue Router, Axios |
-| Backend | Python, FastAPI, Pydantic, Uvicorn |
+| Backend | Python, FastAPI, Pydantic, SQLite |
 | DevOps | Docker, Docker Compose, Nginx |
-| Данные | Моковые данные книг, localStorage fallback |
+| Данные | SQLite-файл `data/tasks.db`, localStorage fallback |
 
 ## Структура проекта
 
@@ -36,10 +51,10 @@
 ├── backend/
 │   ├── Dockerfile
 │   ├── main.py
+│   ├── models.py
 │   └── requirements.txt
-├── docs/
-│   └── imgs/
-│       └── app.png
+├── data/
+│   └── tasks.db
 ├── frontend/
 │   ├── Dockerfile
 │   ├── nginx.conf
@@ -50,15 +65,22 @@
 │       ├── api/
 │       │   └── index.js
 │       ├── components/
-│       │   └── BookCard.vue
+│       │   ├── AppFooter.vue
+│       │   ├── AppHeader.vue
+│       │   ├── BookForm.vue
+│       │   ├── BookItem.vue
+│       │   ├── BookList.vue
+│       │   └── LayoutCard.vue
 │       ├── router/
 │       │   └── index.js
 │       ├── views/
-│       │   ├── Home.vue
-│       │   ├── Books.vue
-│       │   ├── BookDetail.vue
-│       │   ├── BookNew.vue
 │       │   ├── About.vue
+│       │   ├── BookDetail.vue
+│       │   ├── BookEdit.vue
+│       │   ├── BookNew.vue
+│       │   ├── Books.vue
+│       │   ├── BooksLayout.vue
+│       │   ├── Home.vue
 │       │   └── NotFound.vue
 │       ├── App.vue
 │       ├── main.js
@@ -68,75 +90,130 @@
 └── README.md
 ```
 
-## Скриншот приложения
+## Vue 3
 
-<img width="1919" height="973" alt="Скриншот ElectroLibrary" src="https://github.com/user-attachments/assets/287f8d46-a685-4966-a883-ee44c47b4531" />
+В проекте используются:
+
+- `v-for` для вывода списка книг в `BookList.vue`;
+- `v-if` / `v-else-if` для состояний загрузки, ошибок и пустого списка;
+- `v-model.trim` и `v-model.number` в форме книги;
+- `computed` для фильтрации, сортировки, валидации и тематических подборок;
+- `watch` в форме редактирования и детальной странице;
+- `mounted` и `ref` для фокуса на поле названия в `BookForm.vue`;
+- `props` в `BookItem.vue`, `BookList.vue`, `BookForm.vue`, `LayoutCard.vue`;
+- события дочерних компонентов через `$emit`;
+- обычный слот, именованный слот и scoped slot в `LayoutCard.vue`.
+
+## Компоненты
+
+| Компонент | Назначение |
+| --- | --- |
+| `AppHeader.vue` | Верхнее меню |
+| `AppFooter.vue` | Нижняя панель |
+| `BookList.vue` | Список книг |
+| `BookItem.vue` | Отображение одной книги и действия |
+| `BookForm.vue` | Форма создания и редактирования |
+| `LayoutCard.vue` | Карточка со слотами |
+
+## Маршрутизация
+
+| Маршрут | Страница |
+| --- | --- |
+| `/` | Главная страница |
+| `/books` | Каталог книг |
+| `/books/new` | Создание книги |
+| `/books/:id` | Детальная страница книги |
+| `/books/:id/edit` | Редактирование книги |
+| `/about` | Об авторе |
+| `/:pathMatch(.*)*` | Страница 404 |
+
+Раздел `/books` реализован как вложенный маршрут через `BooksLayout.vue`.
+
+## Backend API
+
+| Метод | Роут | Описание |
+| --- | --- | --- |
+| GET | `/api/health` | Проверка работы сервера |
+| GET | `/api/books` | Получить список книг |
+| GET | `/api/books/{id}` | Получить книгу по ID |
+| POST | `/api/books` | Создать книгу |
+| PUT | `/api/books/{id}` | Обновить книгу |
+| DELETE | `/api/books/{id}` | Удалить книгу |
+
+Пример тела запроса:
+
+```json
+{
+  "title": "Новая книга",
+  "author": "Имя автора",
+  "description": "Описание",
+  "publisher": "Эксмо",
+  "pages": 320,
+  "isbn": "978-5-00000-000-0",
+  "language": "ru",
+  "year": 2024,
+  "category": "16+",
+  "status": "available",
+  "favorite": false,
+  "reserved": false,
+  "themes": ["классика", "роман"]
+}
+```
+
+## Данные
+
+Данные хранятся в SQLite-файле:
+
+```text
+data/tasks.db
+```
+
+При первом запуске backend создает таблицу `books` и добавляет стартовые книги. Для удобной демонстрации frontend также содержит fallback на `localStorage`, если FastAPI-сервер временно не запущен.
 
 ## Запуск frontend
-
-Команды можно выполнять из корня проекта.
 
 ```bash
 npm install --prefix frontend
 npm run dev
 ```
 
-После запуска Vite откроет приложение по адресу:
+Frontend будет доступен по адресу:
 
 ```text
 http://localhost:5173
 ```
 
-Сборка frontend:
+Сборка:
 
 ```bash
 npm run build
 ```
 
-Предпросмотр production-сборки:
-
-```bash
-npm run preview
-```
-
 ## Запуск backend
-
-Перейти в папку backend:
 
 ```bash
 cd backend
-```
-
-Установить зависимости:
-
-```bash
 pip install -r requirements.txt
+py -3 -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Запустить сервер:
-
-```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-Backend будет доступен по адресу:
+Backend:
 
 ```text
 http://localhost:8000
 ```
 
-Документация FastAPI:
+Swagger UI:
 
 ```text
 http://localhost:8000/docs
 ```
 
-## Запуск через Docker Compose
-
-Для запуска frontend и backend в контейнерах:
+## Запуск через Docker
 
 ```bash
-docker compose up --build
+docker compose build
+docker compose up
 ```
 
 После запуска:
@@ -147,71 +224,40 @@ docker compose up --build
 | Backend | `http://localhost:8000` |
 | Swagger UI | `http://localhost:8000/docs` |
 
-Остановка контейнеров:
+Остановка:
 
 ```bash
 docker compose down
 ```
 
-## API backend
+## Скриншоты интерфейса
 
-| Метод | Роут | Описание |
-| --- | --- | --- |
-| GET | `/api/health` | Проверка работы сервера |
-| GET | `/api/books` | Получить список книг |
-| GET | `/api/books/{book_id}` | Получить книгу по ID |
-| POST | `/api/books` | Создать новую книгу |
+В отчет рекомендуется добавить скриншоты:
 
-Пример тела POST-запроса:
+- главная страница;
+- список книг;
+- фильтрация и сортировка;
+- форма создания;
+- форма редактирования;
+- страница 404.
 
-```json
-{
-  "title": "Новая книга",
-  "author": "Имя автора",
-  "description": "Краткое описание книги",
-  "publisher": "Издательство",
-  "pages": 320
-}
+Текущий скриншот приложения:
+
+<img width="1919" height="973" alt="Скриншот ElectroLibrary" src="https://github.com/user-attachments/assets/287f8d46-a685-4966-a883-ee44c47b4531" />
+
+## Пример кода
+
+```vue
+<BookItem
+  v-for="book in books"
+  :key="book.id"
+  :book="book"
+  @delete="$emit('delete', $event)"
+  @toggle-status="$emit('toggle-status', $event)"
+  @toggle-favorite="$emit('toggle-favorite', $event)"
+/>
 ```
 
-## Клиентские маршруты
+## Выводы
 
-| Маршрут | Страница |
-| --- | --- |
-| `/` | Главная страница |
-| `/books` | Каталог книг |
-| `/books/new` | Добавление книги |
-| `/books/:id` | Детальная страница книги |
-| `/about` | Об авторе |
-| `/:pathMatch(.*)*` | Страница 404 |
-
-## Данные
-
-В приложении используются моковые данные книг. Backend хранит стартовый набор книг в `backend/main.py`.
-
-На клиентской стороне также реализован резервный режим: если FastAPI-сервер не запущен, frontend берет стартовые книги из локального хранилища браузера и позволяет добавлять новые записи через `localStorage`. Это помогает показать работу интерфейса даже без запущенного backend.
-
-## Проверка сборки
-
-Для проверки production-сборки выполните:
-
-```bash
-npm run build
-```
-
-Ожидаемый результат: Vite создает папку `frontend/dist` без ошибок.
-
-## Статус выполнения задания
-
-- Vite-проект создан.
-- Frontend настроен и собирается через `npm run build`.
-- Dockerfile и nginx-конфигурация для frontend добавлены.
-- Backend на FastAPI реализован.
-- Добавлены GET и POST API-роуты.
-- Используются моковые данные книг.
-- Реализованы основные views для электронной библиотеки.
-- Реализован компонент карточки книги `BookCard`.
-- Добавлен поиск по книгам в каталоге.
-- Реализован клиентский роутер, включая страницу `Об авторе`.
-- Frontend связан с backend через Axios.
-- Подготовлена структура проекта для отчета и демонстрации.
+В ходе работы был создан прототип SPA-приложения на Vue 3 с серверной частью на FastAPI. Были отработаны компоненты, маршрутизация, формы, слоты, REST API, CRUD-операции, сохранение данных в SQLite и контейнеризация через Docker.

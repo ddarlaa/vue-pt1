@@ -1,0 +1,1 @@
+import{_ as e,o as t,a as r,i as s}from"./index-J7Cu68Dz.js";const n={name:"BooksLayout"};function a(c,_,p,u,i,f){const o=s("router-view");return t(),r(o)}const d=e(n,[["render",a]]);export{d as default};

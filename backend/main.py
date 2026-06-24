@@ -1,14 +1,17 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import Optional, List
 from datetime import datetime
+from pathlib import Path
 import json
 import os
+import sqlite3
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from models import BookPayload
+
 
 app = FastAPI(title="ElectroLibrary API")
 
-# Настройка CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -17,142 +20,244 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Модель данных книги
-class Book(BaseModel):
-    id: Optional[int] = None
-    title: str
-    author: str
-    description: Optional[str] = ""
-    publisher: Optional[str] = ""
-    pages: Optional[int] = None
-    cover_url: Optional[str] = ""
-    isbn: Optional[str] = ""
-    language: Optional[str] = "ru"
-    created_at: Optional[str] = None
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
+DB_PATH = DATA_DIR / "tasks.db"
 
-class BookCreate(BaseModel):
-    title: str
-    author: str
-    description: Optional[str] = ""
-    publisher: Optional[str] = ""
-    pages: Optional[int] = None
 
-# Моковые данные
-MOCK_BOOKS = [
+DEFAULT_BOOKS = [
     {
-        "id": 1,
         "title": "Война и мир",
         "author": "Лев Толстой",
-        "description": "Роман-эпопея Льва Толстого, описывающий русское общество в эпоху войн против Наполеона в 1805—1812 годах.",
+        "description": "Роман-эпопея о русском обществе в эпоху войн против Наполеона.",
         "publisher": "Эксмо",
         "pages": 1225,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+        "cover_url": "https://covers.openlibrary.org/b/isbn/9785389062467-L.jpg",
         "isbn": "978-5-389-06246-7",
         "language": "ru",
-        "created_at": "2024-01-15T10:00:00"
+        "year": 1869,
+        "category": "16+",
+        "status": "available",
+        "favorite": False,
+        "reserved": False,
+        "themes": ["классика", "история"],
     },
     {
-        "id": 2,
         "title": "Преступление и наказание",
-        "author": "Фёдор Достоевский",
-        "description": "Роман о молодом человеке, который решается на убийство и переживает глубокие психологические переживания.",
+        "author": "Федор Достоевский",
+        "description": "Роман о выборе, вине и внутренней борьбе человека.",
         "publisher": "АСТ",
         "pages": 671,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
-        "isbn": "978-5-17-105915-6",
+        "cover_url": "https://covers.openlibrary.org/b/isbn/9785171123949-L.jpg",
+        "isbn": "978-5-17-112394-9",
         "language": "ru",
-        "created_at": "2024-01-16T10:00:00"
+        "year": 1866,
+        "category": "16+",
+        "status": "available",
+        "favorite": True,
+        "reserved": False,
+        "themes": ["классика", "психология"],
     },
     {
-        "id": 3,
         "title": "1984",
-        "author": "Джордж Оруэлл",
-        "description": "Антиутопический роман о тоталитарном обществе, где Большой Брат следит за каждым.",
+        "author": "George Orwell",
+        "description": "Антиутопия о мире тотального контроля и борьбе за свободу.",
         "publisher": "Питер",
         "pages": 328,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
-        "isbn": "978-5-4461-1248-0",
-        "language": "ru",
-        "created_at": "2024-01-17T10:00:00"
-    },
-    {
-        "id": 4,
-        "title": "Мастер и Маргарита",
-        "author": "Михаил Булгаков",
-        "description": "Роман о дьяволе и его свите, посетивших Москву 1930-х годов.",
-        "publisher": "Эксмо",
-        "pages": 480,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
-        "isbn": "978-5-389-15678-4",
-        "language": "ru",
-        "created_at": "2024-01-18T10:00:00"
-    },
-    {
-        "id": 5,
-        "title": "To Kill a Mockingbird",
-        "author": "Harper Lee",
-        "description": "A novel about racial injustice and the destruction of innocence in the American South.",
-        "publisher": "J.B. Lippincott & Co.",
-        "pages": 281,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
-        "isbn": "978-0-06-112008-4",
+        "cover_url": "https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg",
+        "isbn": "978-0-451-52493-5",
         "language": "en",
-        "created_at": "2024-01-19T10:00:00"
-    }
+        "year": 1949,
+        "category": "16+",
+        "status": "borrowed",
+        "favorite": False,
+        "reserved": True,
+        "themes": ["антиутопия", "политика"],
+    },
 ]
 
-# Загрузка данных из файла или использование моковых данных
-def load_books():
-    if os.path.exists('books.json'):
-        with open('books.json', 'r', encoding='utf-8') as f:
-            return json.load(f)
-    return MOCK_BOOKS
 
-def save_books(books):
-    with open('books.json', 'w', encoding='utf-8') as f:
-        json.dump(books, f, ensure_ascii=False, indent=2)
+def get_connection():
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH)
+    connection.row_factory = sqlite3.Row
+    return connection
 
-# Инициализация данных
-books = load_books()
 
-# GET - получить все книги
-@app.get("/api/books")
-async def get_books():
-    return books
-
-# GET - получить книгу по ID
-@app.get("/api/books/{book_id}")
-async def get_book(book_id: int):
-    book = next((b for b in books if b["id"] == book_id), None)
-    if book is None:
-        raise HTTPException(status_code=404, detail="Book not found")
+def row_to_book(row):
+    book = dict(row)
+    book["favorite"] = bool(book["favorite"])
+    book["reserved"] = bool(book["reserved"])
+    book["themes"] = json.loads(book["themes"] or "[]")
     return book
 
-# POST - создать новую книгу
-@app.post("/api/books")
-async def create_book(book: BookCreate):
-    new_id = max([b["id"] for b in books], default=0) + 1
-    new_book = {
-        "id": new_id,
+
+def book_to_db_values(book: BookPayload, created_at: Optional[str] = None):
+    return {
         "title": book.title,
         "author": book.author,
-        "description": book.description,
-        "publisher": book.publisher,
+        "description": book.description or "",
+        "publisher": book.publisher or "",
         "pages": book.pages,
-        "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
-        "isbn": "",
-        "language": "ru",
-        "created_at": datetime.now().isoformat()
+        "cover_url": book.cover_url or "",
+        "isbn": book.isbn or "",
+        "language": book.language or "ru",
+        "year": book.year,
+        "category": book.category or "16+",
+        "status": book.status or "available",
+        "favorite": int(bool(book.favorite)),
+        "reserved": int(bool(book.reserved)),
+        "themes": json.dumps(book.themes or [], ensure_ascii=False),
+        "created_at": created_at or datetime.now().isoformat(),
     }
-    books.append(new_book)
-    save_books(books)
-    return new_book
 
-# Health check endpoint
+
+def init_db():
+    with get_connection() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS books (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                author TEXT NOT NULL,
+                description TEXT DEFAULT '',
+                publisher TEXT DEFAULT '',
+                pages INTEGER,
+                cover_url TEXT DEFAULT '',
+                isbn TEXT DEFAULT '',
+                language TEXT DEFAULT 'ru',
+                year INTEGER,
+                category TEXT DEFAULT '16+',
+                status TEXT DEFAULT 'available',
+                favorite INTEGER DEFAULT 0,
+                reserved INTEGER DEFAULT 0,
+                themes TEXT DEFAULT '[]',
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        count = connection.execute("SELECT COUNT(*) FROM books").fetchone()[0]
+
+        if count == 0:
+            for book in DEFAULT_BOOKS:
+                payload = BookPayload(**book)
+                values = book_to_db_values(payload)
+                connection.execute(
+                    """
+                    INSERT INTO books (
+                        title, author, description, publisher, pages, cover_url,
+                        isbn, language, year, category, status, favorite,
+                        reserved, themes, created_at
+                    )
+                    VALUES (
+                        :title, :author, :description, :publisher, :pages,
+                        :cover_url, :isbn, :language, :year, :category,
+                        :status, :favorite, :reserved, :themes, :created_at
+                    )
+                    """,
+                    values,
+                )
+
+
+@app.on_event("startup")
+async def startup():
+    init_db()
+
+
+@app.get("/api/books")
+async def get_books():
+    with get_connection() as connection:
+        rows = connection.execute("SELECT * FROM books ORDER BY id").fetchall()
+    return [row_to_book(row) for row in rows]
+
+
+@app.get("/api/books/{book_id}")
+async def get_book(book_id: int):
+    with get_connection() as connection:
+        row = connection.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="Book not found")
+
+    return row_to_book(row)
+
+
+@app.post("/api/books")
+async def create_book(book: BookPayload):
+    values = book_to_db_values(book)
+
+    with get_connection() as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO books (
+                title, author, description, publisher, pages, cover_url,
+                isbn, language, year, category, status, favorite,
+                reserved, themes, created_at
+            )
+            VALUES (
+                :title, :author, :description, :publisher, :pages,
+                :cover_url, :isbn, :language, :year, :category,
+                :status, :favorite, :reserved, :themes, :created_at
+            )
+            """,
+            values,
+        )
+        book_id = cursor.lastrowid
+        row = connection.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+
+    return row_to_book(row)
+
+
+@app.put("/api/books/{book_id}")
+async def update_book(book_id: int, book: BookPayload):
+    existing = await get_book(book_id)
+    values = book_to_db_values(book, created_at=existing["created_at"])
+    values["id"] = book_id
+
+    with get_connection() as connection:
+        connection.execute(
+            """
+            UPDATE books SET
+                title = :title,
+                author = :author,
+                description = :description,
+                publisher = :publisher,
+                pages = :pages,
+                cover_url = :cover_url,
+                isbn = :isbn,
+                language = :language,
+                year = :year,
+                category = :category,
+                status = :status,
+                favorite = :favorite,
+                reserved = :reserved,
+                themes = :themes,
+                created_at = :created_at
+            WHERE id = :id
+            """,
+            values,
+        )
+        row = connection.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+
+    return row_to_book(row)
+
+
+@app.delete("/api/books/{book_id}")
+async def delete_book(book_id: int):
+    await get_book(book_id)
+
+    with get_connection() as connection:
+        connection.execute("DELETE FROM books WHERE id = ?", (book_id,))
+
+    return {"deleted": True, "id": book_id}
+
+
 @app.get("/api/health")
 async def health_check():
     return {"status": "ok", "message": "ElectroLibrary API is running"}
 
+
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

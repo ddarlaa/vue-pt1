@@ -8,18 +8,29 @@ const routes = [
   },
   {
     path: '/books',
-    name: 'books',
-    component: () => import('../views/Books.vue')
-  },
-  {
-    path: '/books/new',
-    name: 'book-new',
-    component: () => import('../views/BookNew.vue')
-  },
-  {
-    path: '/books/:id',
-    name: 'book-detail',
-    component: () => import('../views/BookDetail.vue')
+    component: () => import('../views/BooksLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'books',
+        component: () => import('../views/Books.vue')
+      },
+      {
+        path: 'new',
+        name: 'book-new',
+        component: () => import('../views/BookNew.vue')
+      },
+      {
+        path: ':id/edit',
+        name: 'book-edit',
+        component: () => import('../views/BookEdit.vue')
+      },
+      {
+        path: ':id',
+        name: 'book-detail',
+        component: () => import('../views/BookDetail.vue')
+      }
+    ]
   },
   {
     path: '/about',
