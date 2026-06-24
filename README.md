@@ -237,8 +237,14 @@ docker compose down
 - главная страница;
 - список книг;
 - фильтрация и сортировка;
+  <img width="1920" height="923" alt="image" src="https://github.com/user-attachments/assets/4e12542b-1d64-49c5-b36c-907f040f4053" />
+
 - форма создания;
+  <img width="1153" height="820" alt="image" src="https://github.com/user-attachments/assets/ef436609-33b1-477f-a06c-7c0357688034" />
+
 - форма редактирования;
+  <img width="1166" height="797" alt="image" src="https://github.com/user-attachments/assets/5d5dd4bc-9f29-4cef-96ee-bc9087dec4e6" />
+
 - страница 404.
 
 Текущий скриншот приложения:
