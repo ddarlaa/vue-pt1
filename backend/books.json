@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "title": "Война и мир",
+    "author": "Лев Толстой",
+    "description": "Роман-эпопея Льва Толстого, описывающий русское общество в эпоху войн против Наполеона в 1805—1812 годах.",
+    "publisher": "Эксмо",
+    "pages": 1225,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "978-5-389-06246-7",
+    "language": "ru",
+    "created_at": "2024-01-15T10:00:00"
+  },
+  {
+    "id": 2,
+    "title": "Преступление и наказание",
+    "author": "Фёдор Достоевский",
+    "description": "Роман о молодом человеке, который решается на убийство и переживает глубокие психологические переживания.",
+    "publisher": "АСТ",
+    "pages": 671,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "978-5-17-105915-6",
+    "language": "ru",
+    "created_at": "2024-01-16T10:00:00"
+  },
+  {
+    "id": 3,
+    "title": "1984",
+    "author": "Джордж Оруэлл",
+    "description": "Антиутопический роман о тоталитарном обществе, где Большой Брат следит за каждым.",
+    "publisher": "Питер",
+    "pages": 328,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "978-5-4461-1248-0",
+    "language": "ru",
+    "created_at": "2024-01-17T10:00:00"
+  },
+  {
+    "id": 4,
+    "title": "Мастер и Маргарита",
+    "author": "Михаил Булгаков",
+    "description": "Роман о дьяволе и его свите, посетивших Москву 1930-х годов.",
+    "publisher": "Эксмо",
+    "pages": 480,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "978-5-389-15678-4",
+    "language": "ru",
+    "created_at": "2024-01-18T10:00:00"
+  },
+  {
+    "id": 5,
+    "title": "To Kill a Mockingbird",
+    "author": "Harper Lee",
+    "description": "A novel about racial injustice and the destruction of innocence in the American South.",
+    "publisher": "J.B. Lippincott & Co.",
+    "pages": 281,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "978-0-06-112008-4",
+    "language": "en",
+    "created_at": "2024-01-19T10:00:00"
+  },
+  {
+    "id": 6,
+    "title": "asdvf",
+    "author": "dfb",
+    "description": "dvxv",
+    "publisher": "МИФ",
+    "pages": 1234,
+    "cover_url": "https://img.freepik.com/free-vector/abstract-elegant-winter-book-cover_23-2148798745.jpg",
+    "isbn": "",
+    "language": "ru",
+    "created_at": "2026-06-24T17:14:30.510421"
+  }
+]

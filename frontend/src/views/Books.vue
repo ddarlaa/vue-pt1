@@ -5,6 +5,19 @@
       <router-link to="/books/new" class="btn btn-success">+ Добавить книгу</router-link>
     </div>
 
+    <div class="search-panel card">
+      <label for="book-search">Поиск по каталогу</label>
+      <input
+        id="book-search"
+        v-model.trim="searchQuery"
+        type="search"
+        placeholder="Название, автор, издательство или ISBN"
+      >
+      <p v-if="searchQuery" class="search-result">
+        Найдено: {{ filteredBooks.length }}
+      </p>
+    </div>
+
     <div v-if="loading" class="loading">
       Загрузка книг...
     </div>
@@ -18,8 +31,13 @@
       <router-link to="/books/new" class="btn btn-primary">Добавить первую книгу</router-link>
     </div>
 
+    <div v-else-if="filteredBooks.length === 0" class="empty-state">
+      <p>По запросу "{{ searchQuery }}" ничего не найдено</p>
+      <button type="button" class="btn btn-primary" @click="searchQuery = ''">Сбросить поиск</button>
+    </div>
+
     <div v-else class="books-grid">
-      <BookCard v-for="book in books" :key="book.id" :book="book" />
+      <BookCard v-for="book in filteredBooks" :key="book.id" :book="book" />
     </div>
   </div>
 </template>
@@ -36,8 +54,30 @@ export default {
   data() {
     return {
       books: [],
+      searchQuery: '',
       loading: true,
       error: null
+    }
+  },
+  computed: {
+    filteredBooks() {
+      const query = this.searchQuery.toLowerCase()
+
+      if (!query) {
+        return this.books
+      }
+
+      return this.books.filter((book) => {
+        const searchableText = [
+          book.title,
+          book.author,
+          book.description,
+          book.publisher,
+          book.isbn
+        ].filter(Boolean).join(' ').toLowerCase()
+
+        return searchableText.includes(query)
+      })
     }
   },
   async created() {
@@ -71,6 +111,30 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
+}
+
+.search-panel {
+  margin-bottom: 2rem;
+}
+
+.search-panel label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--primary-color);
+}
+
+.search-panel input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+.search-result {
+  color: #666;
+  margin-top: 0.5rem;
 }
 
 .books-grid {
